@@ -4,10 +4,13 @@ Uses SQLModel for ORM with support for FastAPI integration.
 """
 
 from datetime import datetime;
-from typing import Optional, Dict, Any;
+from typing import Optional, Dict, Any, TYPE_CHECKING;
 from enum import Enum;
 
 from sqlmodel import SQLModel, Field, Relationship, Column, JSON;
+
+if TYPE_CHECKING:
+    pass;
 
 class DataSource( str, Enum ):
     """Source types for training data"""
@@ -36,7 +39,7 @@ class Prompt( BaseModel, table=True ):
     id: Optional[int] = Field( default=None, primary_key=True );
     text: str = Field( max_length=2000, description="Natural language prompt text" );
     source: DataSource = Field( description="Origin of this prompt" );
-    metadata: Optional[Dict[str, Any]] = Field( default=None, sa_column=Column( JSON ), description="Additional context/metadata" );
+    meta_data: Optional[Dict[str, Any]] = Field( default=None, sa_column=Column( JSON ), description="Additional context/metadata" );
     
     # Relationships
     mappings: list["Mapping"] = Relationship( back_populates="prompt" );
@@ -155,7 +158,7 @@ class PromptCreate( SQLModel ):
     """Request model for creating prompts"""
     text: str = Field( max_length=2000 );
     source: DataSource = DataSource.USER;
-    metadata: Optional[Dict[str, Any]] = None;
+    meta_data: Optional[Dict[str, Any]] = None;
 
 class FunctionCreate( SQLModel ):
     """Request model for creating functions"""

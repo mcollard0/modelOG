@@ -1,0 +1,28 @@
+prompt_text,function_name,arguments,confidence,validated,source,created_at
+"""Can you help me understand how to initiate the process for indexing our DICOM files?""",help,{},0.9,False,ai,2025-09-14T16:15:37.904689
+"""Can you tell me the current status of the migration for our DICOM files?""",get_migration_status,{},0.9,False,ai,2025-09-14T16:15:40.275178
+"""Can you help me start indexing the medical images stored on the server?""",start_index,{},0.9,False,ai,2025-09-14T16:15:42.258234
+"""Can you initiate the DICOM file parsing so we can start processing the images?""",start_parse,{},0.9,False,ai,2025-09-14T16:15:43.127511
+"""I need help with logging the progress of the DICOM file migration.""",log,{},0.9,False,ai,2025-09-14T16:15:44.594977
+"""Can you tell me what my current trust level is for accessing the patient imaging data?""",get_trust,{},0.9,False,ai,2025-09-14T16:15:45.958481
+"""Can you tell me my aggression level while I try to index the DICOM files?""",get_aggression,{},0.9,False,ai,2025-09-14T16:15:47.471091
+"""Can you show me the patient images from last month for review?""",select_query,{},0.9,False,ai,2025-09-14T16:15:49.144643
+"""I need to insert the new patient DICOM images into the database for the imaging system.""",insert_query,{},0.9,False,ai,2025-09-14T16:15:49.968208
+"""Could you please add a column for 'Patient Age' to the imaging records table?""",add_column_to_table,{},0.9,False,ai,2025-09-14T16:15:50.587712
+"""Can you set the trust level for the newly imported DICOM images?""",set_trust,{},0.9,False,ai,2025-09-14T16:15:51.128341
+"""Can you help me start the migration of our DICOM files to the new server?""",new_migration,{},0.9,False,ai,2025-09-14T16:15:51.810816
+"""Can you help me start the web socket server for our DICOM files migration?""",web_socket_server,{},0.9,False,ai,2025-09-14T16:15:52.499931
+"""Can you help me start the DICOM SCP service for our imaging database migration?""",start_scp,{},0.9,False,ai,2025-09-14T16:15:53.427604
+"""I need to initiate the SCU for the latest DICOM studies on the PACS.""",start_scu,{},0.9,False,ai,2025-09-14T16:15:54.143949
+"""Can you help me find and index all the DICOM studies from last year in the PACS?""",discovery,{},0.9,False,ai,2025-09-14T16:15:54.801250
+"""I'm done with the imaging migration for today, so let's exit the application.""",quit,{},0.9,False,ai,2025-09-14T16:15:57.607707
+"""Could you check how much stack memory is available before we start processing the DICOM files?""",get_stack_free,{},0.9,False,ai,2025-09-14T16:15:58.349903
+"""Can you show me a funny message about a reverse Turing test while I set up the DICOM file indexing?""",turing,{},0.9,False,ai,2025-09-14T16:15:59.182338
+"""Can you show me the database schema for the DICOM images?""",schema,{},0.9,False,ai,2025-09-14T16:16:00.156419
+"""Can you guide me on how to initiate the indexing of our DICOM images?""",fizzbuzz,{},0.9,False,ai,2025-09-14T16:16:00.769944
+"""I need to start the indexing process for our DICOM files to prepare for migration.""",lmad,{},0.9,False,ai,2025-09-14T16:16:01.540307
+"""I need to set up a new database server for our medical imaging system to store the DICOM files.""",add_database_server,{},0.9,False,ai,2025-09-14T16:16:02.406346
+"""Can you help me switch to the new AI model for processing our medical images?""",set_model,{},0.9,False,ai,2025-09-14T16:16:03.133848
+"""Can you tell me which AI model is currently active for processing our medical images?""",get_model,{},0.9,False,ai,2025-09-14T16:16:03.812399
+"""Can you show me all the available AI models we can use for our imaging data?""",list_models,{},0.9,False,ai,2025-09-14T16:16:04.605110
+"""Can you help me switch to the latest AI model for processing our medical images?""",set_latest_model,{},0.9,False,ai,2025-09-14T16:16:05.709886

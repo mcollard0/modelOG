@@ -37,7 +37,7 @@ def test_database_setup():
         test_prompt = Prompt(
             text="I want to search for studies on pacs",
             source=DataSource.USER,
-            metadata={"test": True}
+            meta_data={"test": True}
         );
         session.add( test_prompt );
         session.commit();

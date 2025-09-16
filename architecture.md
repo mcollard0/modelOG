@@ -1,9 +1,9 @@
-# ModLog Architecture
+# ModelOG Architecture
 
 AI Training Data Generation System for Text-to-Function Mapping
 
 ## Overview
-ModLog generates training data for text-to-text AI models that map natural language inputs to structured function calls. The system supports multiple data input modalities, pluggable database backends, and comprehensive AI provider integration.
+ModelOG generates training data for text-to-text AI models that map natural language inputs to structured function calls. The system supports multiple data input modalities, pluggable database backends, and comprehensive AI provider integration.
 
 ## Tech Stack
 
@@ -102,13 +102,13 @@ CREATE TABLE provider_runs (
 - `POST /train` - Trigger model training pipeline
 - `GET /models` - List trained model checkpoints
 
-### CLI Commands (modelog_cli.py)
-- `modelog import FILE --map columns` - Import data from CSV/TSV/Excel
-- `modelog synthesize --provider=anthropic --count=100` - Generate synthetic data
-- `modelog gui` - Launch PyQt6 desktop interface
-- `modelog web` - Start FastAPI server
-- `modelog train --precision=fp16 --epochs=10` - Train model
-- `modelog eval --checkpoint=models/latest/` - Evaluate model performance
+### CLI Commands (modelOG_cli.py)
+- `modelOG import FILE --map columns` - Import data from CSV/TSV/Excel
+- `modelOG synthesize --provider=anthropic --count=100` - Generate synthetic data
+- `modelOG gui` - Launch PyQt6 desktop interface
+- `modelOG web` - Start FastAPI server
+- `modelOG train --precision=fp16 --epochs=10` - Train model
+- `modelOG eval --checkpoint=models/latest/` - Evaluate model performance
 
 ## Key Business Logic Rules
 
@@ -126,15 +126,32 @@ CREATE TABLE provider_runs (
 4. **Checkpointing**: Save models with metadata to models/{date}/ 
 5. **Evaluation**: Measure accuracy on validation set
 
+## TODO List
+
+### 🔧 Immediate Tasks (Remove after completion and user satisfaction)
+- **Model Persistence & CLI Enhancement**: Modify enhanced_inference.py to automatically save/load models, add CLI args for PKL management, improve training options
+- **Project Rename**: Change all "modlog" references to "modelOG" using grep, rename directory, update all files
+- **Git Integration**: Add PKL files to .gitignore, ACP with new modelOG repo creation
+- **Documentation**: Create comprehensive README.md
+- **Model Integration**: Add todo for integrating local model into Lethologic_Anomia and untitledMigrationProject as primary model with fallback
+- **Fallback Strategy**: Implement confidence threshold with fallback to Anthropic, add failed queries as training data
+- **Model Backup**: Implement model backup system with timestamp versioning before training
+- **Configurable Model Path**: Make model location configurable for shared usage across projects
+
 ## Current Feature Status
 
 ### ✅ Completed
 - Project structure and Git repository initialization
 - Architecture documentation framework
+- Enhanced inference system with 113,350+ parameters
+- Training data generation (1,112+ examples across 27 functions)
+- Multi-provider AI integration (Anthropic, OpenAI, X.AI, Gemini)
+- Database layer with SQLite backend
+- Parameter extraction and DICOM-aware training data
 
 ### 🚧 In Progress  
-- Database layer implementation
-- Core schema migration scripts
+- Model persistence and CLI enhancements
+- Project renaming to modelOG
 
 ### 📋 Planned
 - AI provider integration (Anthropic, OpenAI, X.AI, Gemini)

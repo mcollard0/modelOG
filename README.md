@@ -1,8 +1,8 @@
-# ModLog - AI Training Data Generation System 🤖
+# ModelOG - AI Training Data Generation System 🤖
 
 **Generate high-quality training data for text-to-function mapping AI models**
 
-ModLog is a comprehensive system for creating, managing, and processing training data that teaches AI models to map natural language requests to structured function calls. Perfect for building AI assistants, function-calling models, and automated tool selection systems.
+ModelOG is a comprehensive system for creating, managing, and processing training data that teaches AI models to map natural language requests to structured function calls. Perfect for building AI assistants, function-calling models, and automated tool selection systems.
 
 ## ✨ Features
 
@@ -99,7 +99,7 @@ python modelog_cli.py synthesize --help
 
 ## 🏗️ Architecture
 
-ModLog follows a modular architecture with clear separation of concerns:
+ModelOG follows a modular architecture with clear separation of concerns:
 
 ```
 src/
@@ -129,7 +129,7 @@ modelog_cli.py    # Main CLI orchestration tool
 
 ## 🎯 Training Data Format
 
-ModLog generates structured training data in this format:
+ModelOG generates structured training data in this format:
 
 ```python
 {
@@ -176,7 +176,7 @@ python modelog_cli.py synthesize --provider openai  # Uses gpt-4o-mini default
 
 ## 📊 Cost Optimization
 
-ModLog automatically selects the cheapest available provider:
+ModelOG automatically selects the cheapest available provider:
 
 1. **Gemini 1.5 Flash** - $0.25/1K tokens
 2. **OpenAI GPT-4o-mini** - $0.15/1K tokens  
@@ -187,7 +187,7 @@ Real-time cost tracking shows estimated spend for each generation.
 
 ## 🔄 Backup System
 
-ModLog includes automatic backup functionality:
+ModelOG includes automatic backup functionality:
 
 - **Pre-commit Hooks**: Automatically create timestamped backups before major changes
 - **Format**: `{filename}.{ISO-date}.{extension}` (e.g., `models.20240914.py`)  
@@ -205,7 +205,7 @@ ModLog includes automatic backup functionality:
 
 ## 🤝 Contributing
 
-ModLog follows these coding conventions:
+ModelOG follows these coding conventions:
 
 - **Spaces inside parentheses**: `function( argument );`
 - **Semicolons**: End statements with `;` even in Python  
@@ -216,7 +216,7 @@ ModLog follows these coding conventions:
 
 ### Forward Training Collection
 
-ModLog can collect real-world usage data from existing systems by modifying applications to log:
+ModelOG can collect real-world usage data from existing systems by modifying applications to log:
 
 - User queries (natural language)
 - Selected functions/tools  

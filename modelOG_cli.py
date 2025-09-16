@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-ModLog CLI - AI Training Data Generation System
+ModelOG CLI - AI Training Data Generation System
 Main orchestration tool with subcommands for all system functionality.
 """
 
@@ -31,7 +31,7 @@ console = Console();
 
 # Configure logging
 logging.basicConfig( level=logging.INFO, format='%(levelname)s: %(message)s' );
-logger = logging.getLogger( "modelog" );
+logger = logging.getLogger( "modelOG" );
 
 def backup_before_major_operation():
     """Create backup before potentially long-running operations"""
@@ -44,12 +44,12 @@ def backup_before_major_operation():
 @click.group()
 @click.option( "--verbose", "-v", is_flag=True, help="Enable verbose logging" )
 def cli( verbose ):
-    """ModLog - AI Training Data Generation System"""
+    """ModelOG - AI Training Data Generation System"""
     if verbose:
         logging.getLogger().setLevel( logging.DEBUG );
     
     console.print( Panel.fit( 
-        "🤖 ModLog - AI Training Data Generation System", 
+        "🤖 ModelOG - AI Training Data Generation System", 
         style="bold blue" 
     ));
 
@@ -258,8 +258,25 @@ async def _synthesize_functions_async( provider_name, count, function_name ):
                 func_desc = FUNCTION_DEFINITIONS[func_name];
                 prompts_per_function = max( 1, count // len( target_functions ) );
                 
-                # Create targeted prompt for this function
-                generation_prompt = f"""Generate {prompts_per_function} diverse, realistic user requests that would trigger the '{func_name}' function in a medical imaging migration system.
+                # Process in smaller batches to avoid truncation
+                batch_size = min( 10, prompts_per_function );  # Max 10 requests per API call
+                batches = [ ];
+                remaining = prompts_per_function;
+                while remaining > 0:
+                    current_batch = min( batch_size, remaining );
+                    batches.append( current_batch );
+                    remaining -= current_batch;
+                
+                saved_for_function = 0;
+                
+                console.print( f"🤖 Generating {prompts_per_function} prompts for '{func_name}' in {len( batches )} batches..." );
+                
+                # Get function from database (once per function)
+                db_function = session.query( Function ).filter( Function.name == func_name ).first();
+                
+                for batch_count in batches:
+                    # Create targeted prompt for this function with parameter variations
+                    generation_prompt = f"""Generate {batch_count} diverse, realistic user requests that would trigger the '{func_name}' function in a medical imaging migration system.
 
 Function: {func_name}
 Description: {func_desc}
@@ -269,74 +286,91 @@ The user requests should be natural language that a hospital IT administrator or
 - Questions: "How do I begin indexing files?"
 - Problem descriptions: "I need to index the DICOM files"
 - Conversational: "Can you help me start indexing?"
+- **Parameter-rich requests**: Include specific realistic values in some requests:
+
+Parameter examples to use where appropriate:
+- **Paths**: "C:\\DICOM\\Studies", "D:\\Medical\\Archive", "/opt/dicom/data", "/home/dicom/studies"
+- **Ports**: 104, 11112, 4006, 8080, 443
+- **AE Titles**: "WORKSTATION", "MY_PACS", "CT_SCANNER", "MR_STATION", "ARCHIVE_SRV"
+- **Trust levels**: 0.8, 0.95, 0.75, "high", "medium", "low"
+- **File patterns**: "*.dcm", "*.dicom", "MR*.dcm", "CT_*.dcm", "US*.dicom"
+- **Database info**: "PACS_DB", "localhost:5432", "DICOM_SERVER"
+- **Model info**: "gpt-4", "claude-3", "gemini-pro", "latest"
+
+Sample parameter-rich requests:
+- "Start SCP service on port 104 with AE title WORKSTATION"
+- "Begin discovery scan on path C:\\Medical\\DICOM\\Archive"
+- "Set trust level to 0.85 for the new connection"
+- "Index DICOM files matching pattern *.dcm in directory /opt/dicom/studies"
+- "Configure database server connection to PACS_DB on localhost:5432"
+- "Switch to model gpt-4 for processing"
 
 Format each request as:
 REQUEST: [natural language request]
 
-Generate {prompts_per_function} diverse requests:"""
+Generate {batch_count} diverse requests (mix simple and parameter-rich):"""
+                    result = await provider.generate( 
+                        generation_prompt,
+                        max_tokens=1500,
+                        temperature=0.8
+                    );
+                    
+                    if result.error_message:
+                        console.print( f"❌ Failed to generate batch for '{func_name}': {result.error_message}", style="red" );
+                        continue;
+                    
+                    # Parse generated requests (handle multiple formats)
+                    requests = [];
+                    lines = result.text.split( '\n' );
+                    for line in lines:
+                        line = line.strip();
+                        # Handle "REQUEST:" or "REQUEST 1:" or "REQUEST X:" formats
+                        if line.startswith( "REQUEST" ) and ":" in line:
+                            # Extract text after the colon
+                            request_text = line.split( ":", 1 )[1].strip();
+                            # Remove quotes if present
+                            if request_text.startswith( '"' ) and request_text.endswith( '"' ):
+                                request_text = request_text[1:-1];
+                            if request_text:
+                                requests.append( request_text );
+                    
+                    # Save prompts and mappings for this batch
+                    for request_text in requests:
+                        try:
+                            # Create prompt
+                            prompt = Prompt(
+                                text=request_text,
+                                source=DataSource.AI,
+                                meta_data={
+                                    "provider": result.provider,
+                                    "model": result.model,
+                                    "cost_usd": result.cost_usd,
+                                    "target_function": func_name
+                                }
+                            );
+                            session.add( prompt );
+                            session.commit();
+                            session.refresh( prompt );
+                            
+                            # Create mapping
+                            mapping = Mapping(
+                                prompt_id=prompt.id,
+                                function_id=db_function.id,
+                                arguments_json={},  # Basic functions don't need args
+                                confidence=0.9,
+                                validated=False
+                            );
+                            session.add( mapping );
+                            session.commit();
+                            
+                            saved_for_function += 1;
+                        except Exception as e:
+                            logger.error( f"Failed to save prompt '{request_text}': {e}" );
+                    
+                    total_cost += result.cost_usd or 0.0;
                 
-                console.print( f"🤖 Generating {prompts_per_function} prompts for '{func_name}'..." );
-                
-                result = await provider.generate( 
-                    generation_prompt,
-                    max_tokens=1500,
-                    temperature=0.8
-                );
-                
-                if result.error_message:
-                    console.print( f"❌ Failed to generate for '{func_name}': {result.error_message}", style="red" );
-                    continue;
-                
-                # Parse generated requests
-                requests = [];
-                lines = result.text.split( '\n' );
-                for line in lines:
-                    line = line.strip();
-                    if line.startswith( "REQUEST:" ):
-                        request_text = line.replace( "REQUEST:", "" ).strip();
-                        if request_text:
-                            requests.append( request_text );
-                
-                # Get function from database
-                db_function = session.query( Function ).filter( Function.name == func_name ).first();
-                
-                # Save prompts and mappings
-                saved_for_function = 0;
-                for request_text in requests:
-                    try:
-                        # Create prompt
-                        prompt = Prompt(
-                            text=request_text,
-                            source=DataSource.AI,
-                            meta_data={
-                                "provider": result.provider,
-                                "model": result.model,
-                                "cost_usd": result.cost_usd,
-                                "target_function": func_name
-                            }
-                        );
-                        session.add( prompt );
-                        session.commit();
-                        session.refresh( prompt );
-                        
-                        # Create mapping
-                        mapping = Mapping(
-                            prompt_id=prompt.id,
-                            function_id=db_function.id,
-                            arguments_json={},  # Basic functions don't need args
-                            confidence=0.9,
-                            validated=False
-                        );
-                        session.add( mapping );
-                        session.commit();
-                        
-                        saved_for_function += 1;
-                    except Exception as e:
-                        logger.error( f"Failed to save prompt '{request_text}': {e}" );
-                
-                console.print( f"  ✅ Saved {saved_for_function}/{len( requests )} prompts for '{func_name}'" );
+                console.print( f"  ✅ Saved {saved_for_function}/{prompts_per_function} prompts for '{func_name}'" );
                 total_saved += saved_for_function;
-                total_cost += result.cost_usd or 0.0;
             
             console.print( f"\n🎉 Generation complete!", style="bold green" );
             console.print( f"✅ Total saved: {total_saved} training examples" );
